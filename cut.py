@@ -23,11 +23,11 @@ with tempfile.TemporaryDirectory() as tmp:
         video = (colour + "scale=720:1280:force_original_aspect_ratio=decrease,"
                  "pad=720:1280:(ow-iw)/2:(oh-ih)/2,fps=30000/1001,setsar=1,format=yuv420p")
         audio = ("highpass=f=100,afftdn=nr=10:nf=-45,alimiter=limit=0.25:level=false,"
-                 f"afade=t=in:d=0.08,afade=t=out:st={length - 0.08}:d=0.08,aresample=48000,apad")
+                 f"afade=t=in:d=0.08,afade=t=out:st={length - 0.08}:d=0.08,aresample=48000,apad=whole_dur={length}")
         part = Path(tmp) / f"{i:03}.mov"
         run("-ss", start, "-t", length, "-i", clip, "-map", "0:v:0", "-map", "0:a:0",
             "-vf", video, "-af", audio, "-c:v", "libx264", "-crf", "20",
-            "-c:a", "pcm_s16le", "-ac", "2", "-shortest", part)
+            "-c:a", "pcm_s16le", "-ac", "2", "-t", length, part)
         parts.append(part)
     listing = Path(tmp) / "list.txt"
     listing.write_text("".join(f"file '{p}'\n" for p in parts))
