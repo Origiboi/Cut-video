@@ -10,14 +10,15 @@ permissions:
 
 jobs:
   cut:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Cut videos (or run a test when videos/ has none)
         run: |
+          ffmpeg -version | head -1
           mkdir -p output
           if ls videos/*.MOV >/dev/null 2>&1; then
             python3 cut.py videos cuts.csv output/edited.mp4

@@ -7,7 +7,7 @@ with open(cuts, newline="") as f:
     rows = list(csv.DictReader(f))
 
 def run(*args):
-    subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, args)], check=True)
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *map(str, args)], check=True)
 
 with tempfile.TemporaryDirectory() as tmp:
     parts = []
