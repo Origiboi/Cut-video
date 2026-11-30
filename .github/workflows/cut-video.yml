@@ -1,0 +1,33 @@
+name: Cut video
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['videos/**', 'cuts.csv', 'cut.py', '.github/workflows/cut-video.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Cut videos (or run a test when videos/ has none)
+        run: |
+          mkdir -p output
+          if ls videos/*.MOV >/dev/null 2>&1; then
+            python3 cut.py videos cuts.csv output/edited.mp4
+          else
+            mkdir test
+            ffmpeg -v error -f lavfi -i testsrc2=size=720x1280:duration=6 -f lavfi -i sine=duration=6 -shortest test/test.mp4
+            printf 'file,start,end\ntest.mp4,0,2\ntest.mp4,4,6\n' > test/cuts.csv
+            python3 cut.py test test/cuts.csv output/test.mp4
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edited-video
+          path: output/*.mp4
+          retention-days: 7
